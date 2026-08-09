@@ -1,1 +1,115 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seed API Manager</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; font-family: Inter, system-ui, sans-serif;
+      background: #0b0f14; color: #e8edf3; display: grid; place-items: center;
+      padding: 24px;
+    }
+    .card {
+      width: min(760px, 100%); background: #111820; border: 1px solid #263241;
+      border-radius: 18px; padding: 28px; box-shadow: 0 20px 70px #0008;
+    }
+    h1 { margin: 0 0 8px; }
+    .muted { color: #91a0b2; }
+    label { display: block; margin: 20px 0 8px; }
+    input, button {
+      width: 100%; border-radius: 10px; padding: 12px 14px; font: inherit;
+    }
+    input { background: #0c1219; border: 1px solid #2b3949; color: #fff; }
+    button {
+      margin-top: 14px; border: 0; background: #55d364; color: #07100a;
+      font-weight: 700; cursor: pointer;
+    }
+    button.secondary { background: #253142; color: #fff; }
+    button.danger { background: #d9534f; color: #fff; }
+    pre {
+      white-space: pre-wrap; word-break: break-all; background: #080c11;
+      border: 1px solid #263241; padding: 14px; border-radius: 10px; margin-top: 18px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+    .key { color: #8ee99a; }
+    .small { font-size: 13px; }
+  </style>
+</head>
+<body>
+<main class="card">
+  <h1>🌱 Seed API Manager</h1>
+  <p class="muted">API key manager untuk project Minecraft Seed API.</p>
 
+  <label>Admin Secret</label>
+  <input id="admin" type="password" placeholder="Masukkan ADMIN_SECRET">
+
+  <label>Nama API Key</label>
+  <input id="name" placeholder="Contoh: Website Utama">
+
+  <div class="row">
+    <button onclick="generateKey()">Generate API Key</button>
+    <button class="secondary" onclick="loadKeys()">Refresh Key</button>
+  </div>
+
+  <pre id="output">Belum ada aksi.</pre>
+
+  <p class="muted small">
+    Raw API key hanya ditampilkan saat dibuat. Simpan di tempat aman.
+    Jangan masukkan API key ke frontend publik.
+  </p>
+</main>
+
+<script>
+const out = document.getElementById("output");
+const adminInput = document.getElementById("admin");
+
+function headers() {
+  return {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer " + adminInput.value
+  };
+}
+
+async function generateKey() {
+  out.textContent = "Generating...";
+  const name = document.getElementById("name").value || "Unnamed";
+
+  const res = await fetch("/api/generate-key", {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify({ name })
+  });
+
+  const data = await res.json();
+  if (!res.ok) {
+    out.textContent = JSON.stringify(data, null, 2);
+    return;
+  }
+
+  out.innerHTML = "";
+  const pre = document.createElement("pre");
+  pre.innerHTML =
+    "API KEY (simpan sekarang):\\n" +
+    '<span class="key">' + data.key + "</span>\\n\\n" +
+    "Name: " + data.name + "\\n" +
+    "Created: " + data.createdAt;
+  out.replaceWith(pre);
+  pre.id = "output";
+}
+
+async function loadKeys() {
+  out.textContent = "Loading...";
+  const res = await fetch("/api/list-keys", {
+    headers: headers()
+  });
+
+  const data = await res.json();
+  out.textContent = JSON.stringify(data, null, 2);
+}
+</script>
+</body>
+</html>
