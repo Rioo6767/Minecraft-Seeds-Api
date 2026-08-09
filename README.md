@@ -1,106 +1,30 @@
-# 🌱 Minecraft Seed API — Vercel Starter
+# Minecraft Seed API V2
 
-Starter project untuk API key system yang berjalan di Vercel.
+This version adds the `/api/structures` contract and a Cubiomes WebAssembly interface.
 
-## Fitur
+## Important
+The actual `cubiomes.wasm` binary is NOT included yet. The API will return HTTP 501 until a compatible binary is placed at:
 
-- Generate API key
-- SHA-256 ID untuk penyimpanan
-- Validasi API key melalui `X-API-Key`
-- Revoke API key
-- List API key metadata
-- Vercel Blob private storage
-- Tidak menyimpan raw API key setelah proses generate
+`public/wasm/cubiomes.wasm`
 
-## Deploy ke Vercel
+This is deliberate: Cubiomes is a C library, so an arbitrary WASM file would not provide correct Minecraft generation.
 
-### 1. Upload ke GitHub
-
-Upload semua file project ini ke repository GitHub.
-
-### 2. Import ke Vercel
-
-Di Vercel:
-- Add New Project
-- Import repository GitHub
-- Deploy
-
-### 3. Buat Vercel Blob Store
-
-Di project Vercel, buat/Hubungkan **Vercel Blob** dengan akses **Private**.
-
-Vercel Blob digunakan karena filesystem Function tidak cocok untuk penyimpanan data permanen.
-
-### 4. Tambahkan Environment Variable
-
-Di Vercel Project Settings → Environment Variables:
-
-```text
-ADMIN_SECRET=buat_password_admin_yang_panjang_dan_acak
-```
-
-Contoh membuat secret lokal:
-
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
-
-Jangan gunakan contoh secret tersebut sebagai password production.
-
-Jika Blob store menggunakan OIDC Vercel, koneksi store akan menyediakan autentikasi yang diperlukan. Jika project meminta token Blob, ikuti Environment Variables yang diberikan Vercel.
-
-### 5. Redeploy
-
-Setelah environment variable dan Blob terhubung, lakukan redeploy.
-
-Website akan tersedia di:
-
-```text
-https://nama-project-kamu.vercel.app
-```
+## Deploy
+1. Replace your old GitHub project with these files (or create a new repository).
+2. Import/redeploy on Vercel.
+3. Keep the existing private Vercel Blob store connected.
+4. Keep `ADMIN_SECRET` in Vercel Environment Variables.
+5. Redeploy.
 
 ## Endpoint
+`GET /api/structures?seed=123456789&type=village&version=1.21&radius=5000`
 
-### Generate
+Header:
+`X-API-Key: mf_xxxxxxxxx`
 
-```http
-POST /api/generate-key
-Authorization: Bearer ADMIN_SECRET
-Content-Type: application/json
+Once the real Cubiomes WASM adapter is installed, response format is:
+`{"success":true,"engine":"cubiomes-wasm","seed":"123456789","version":"1.21","type":"village","radius":5000,"locations":[{"x":245,"z":-180}]}`
 
-{
-  "name": "Website Utama"
-}
-```
+See `public/wasm/README.md` for the exact ABI.
 
-### Test
-
-```http
-GET /api/test
-X-API-Key: mf_xxxxxxxxx
-```
-
-### List
-
-```http
-GET /api/list-keys
-Authorization: Bearer ADMIN_SECRET
-```
-
-### Revoke
-
-```http
-POST /api/revoke-key
-Authorization: Bearer ADMIN_SECRET
-Content-Type: application/json
-
-{
-  "id": "SHA256_ID"
-}
-```
-
-## Catatan
-
-Project ini sengaja baru menangani API key. Belum ada Cubiomes/seed calculation.
-
-Jangan menaruh `ADMIN_SECRET` atau raw API key di kode frontend, GitHub, atau repository publik.
+Cubiomes: https://github.com/Cubitect/cubiomes
