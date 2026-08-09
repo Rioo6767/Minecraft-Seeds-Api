@@ -1,23 +1,2 @@
-import { json, requireAdmin, revokeKey } from "./_lib.js";
-
-export async function POST(request) {
-  if (!requireAdmin(request)) {
-    return json({ error: "Unauthorized" }, 401);
-  }
-
-  const body = await request.json().catch(() => ({}));
-  const id = typeof body.id === "string" ? body.id : "";
-
-  if (!id) return json({ error: "Missing key id" }, 400);
-
-  const record = await revokeKey(id);
-
-  if (!record) return json({ error: "Key not found" }, 404);
-
-  return json({
-    success: true,
-    id: record.id,
-    revoked: true,
-    revokedAt: record.revokedAt,
-  });
-}
+import {json,requireAdmin,readKey,saveKey} from "./_lib.js";
+export async function POST(req){if(!requireAdmin(req))return json({error:"Unauthorized"},401);const b=await req.json().catch(()=>({}));if(!b.id)return json({error:"Missing key id"},400);const r=await readKey(b.id);if(!r)return json({error:"Key not found"},404);r.revoked=true;r.revokedAt=new Date().toISOString();await saveKey(r);return json({success:true,id:r.id,revoked:true,revokedAt:r.revokedAt});}
