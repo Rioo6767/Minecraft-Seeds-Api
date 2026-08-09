@@ -1,0 +1,15 @@
+{
+  "name": "minecraft-seed-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vercel-hosted API key manager starter for a Minecraft seed API.",
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.0.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
